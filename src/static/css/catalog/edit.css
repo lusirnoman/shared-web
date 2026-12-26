@@ -425,3 +425,33 @@
     min-width: 2.75rem;
     min-height: 2.75rem;
 }
+
+/* A file input stays in the tab order and the accessibility tree; only its look is hidden.
+   Its label shows the focus ring (2px, WCAG 2.2 2.4.13 Focus Appearance). The cover label sits
+   8px inside its wrapper and the ring reaches 4px out, so an overflow ancestor does not clip it. */
+.file-input-hidden {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0 0 0 0);
+    white-space: nowrap;
+}
+label:has(~ .file-input-hidden:focus-visible) {
+    outline: 2px solid var(--color-accent, currentColor);
+    outline-offset: 2px;
+}
+
+/* New-volume page: the form comes first in the DOM (keyboard and screen-reader order, and the
+   stacked order on narrow screens); the cover column stays on the left from 721px up. */
+@media (min-width: 721px) {
+    .new-volume-page.detail-layout > .detail-cover-column {
+        grid-column: 1;
+        grid-row: 1;
+    }
+    .new-volume-page.detail-layout > .new-volume-main {
+        grid-column: 2;
+        grid-row: 1;
+    }
+}
