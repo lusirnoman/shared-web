@@ -1,3 +1,12 @@
+## [0.35.0] - 2026-12-26
+
+### 🚀 Features
+
+- *(js)* Add the entity-duplicates module for the Create new popup
+
+### ⚙️ Miscellaneous Tasks
+
+- *(release)* Merge master into develop after v0.34.0
 ## [0.34.0] - 2026-12-26
 
 ### 🚀 Features
