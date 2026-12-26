@@ -1,3 +1,12 @@
+## [0.34.0] - 2026-12-26
+
+### 🚀 Features
+
+- *(css)* Host the file-input focus and new-volume placement rules in edit.css
+
+### ⚙️ Miscellaneous Tasks
+
+- *(release)* Merge master into develop after v0.33.0
 ## [0.33.0] - 2026-12-23
 
 ### 🚀 Features
