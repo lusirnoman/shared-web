@@ -16,3 +16,14 @@ def test_cover_column_keeps_the_left_on_wide_screens_with_the_form_first_in_the_
     assert ".new-volume-page.detail-layout > .detail-cover-column" in wide
     assert ".new-volume-page.detail-layout > .new-volume-main" in wide
     assert "grid-column: 1;" in wide and "grid-column: 2;" in wide
+
+
+def test_footer_lines_use_a_text_color_not_opacity_and_links_are_underlined():
+    root = Path(__file__).parent.parent / "src/static/css"
+    for name in ("main.css", "page.css"):
+        css = (root / name).read_text()
+        block = css.split(".footer-line {", 1)[1].split("}", 1)[0]
+        assert "opacity" not in block
+        assert "color-mix" in block
+    page = (root / "page.css").read_text()
+    assert "text-decoration: underline" in page.split("footer.footer a {", 1)[1].split("}", 1)[0]
