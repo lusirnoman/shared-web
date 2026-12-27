@@ -167,6 +167,13 @@ Each script gets a section here, in this format:
 - **Writes**: root `data-save-state`: `saving` (a request is in flight), `saved` (the newest request returned 2xx), `failed` (the newest request returned non-2xx or errored). The attribute is absent until the first change. Only the newest request sets the final state; responses from earlier requests are ignored.
 - **Failure behavior**: without the script nothing autosaves and the form still submits its values. A failed save sets `data-save-state="failed"` and shows `data-text-failed`.
 
+### staged-cover-reclaim.js
+
+- **Root**: `[data-reclaim-staged-cover]` (a `<form>` that discards an edit session).
+- **Reads**: root `data-assets-url` and `data-staged-cover-path` (the staged file's path under it).
+- **Writes**: on submit, sends `DELETE <assets-url>/<staged-cover-path>` with credentials and `keepalive`, without waiting. The submit is never blocked or delayed.
+- **Failure behavior**: without the script, or if the request fails, the discard still completes and the staged file waits for the periodic reclaim job.
+
 ### entity-picker.js
 
 - **Root**: `[data-entity-picker]`.
