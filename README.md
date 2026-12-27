@@ -169,10 +169,10 @@ Each script gets a section here, in this format:
 
 ### field-editor.js
 
-- **Root**: `[data-field-editor]` (the form).
-- **Reads**: root `data-session-fields-url` (required). Rows `.field-row[data-field]` with `data-field-type="line"` or `"block"`, each holding `.field-display`, `.field-input` (hidden until editing), `.field-edit-trigger`, and `.field-accept-trigger` and `.field-cancel-trigger` (hidden until editing).
-- **Writes**: a commit copies the control's value into `.field-display`, hides the control, and POSTs `{<data-field>: value}` as JSON with credentials to `data-session-fields-url` (the response is not read). Cancel restores the value from page load and sends nothing. A `line` row commits on Enter and cancels 150 ms after focus leaves it; a `block` row commits only through its accept button.
-- **Failure behavior**: without the script the controls stay hidden and the page shows the values without editing. A failed save is not reported; the form still submits the control's value on Save.
+- **Root**: `[data-field-editor]` (any element that contains the rows; keep it separate from the root of another script, since each script marks its root `data-script-state`).
+- **Reads**: root `data-session-fields-url` (required). Rows `.field-row[data-field]` with `data-field-type="line"` or `"block"`, each holding `.field-display`, `.field-input` (hidden until editing), `.field-edit-trigger`, and `.field-accept-trigger` and `.field-cancel-trigger` (hidden until editing). Optional row attributes: `data-label` (text shown in bold before the value), `data-empty-text` and `data-empty-class` (shown, with the class added, when the value is empty).
+- **Writes**: a commit copies the control's value into `.field-display`, hides the control, returns focus to the edit trigger, and POSTs `{<data-field>: value}` as JSON with credentials to `data-session-fields-url`. Root `data-save-state` is `saved` after a 2xx answer and `failed` after any other answer or a network error (the displayed value stays; the form still submits the control's value on Save). Cancel and Escape restore the value from page load, return focus to the edit trigger, and send nothing. A `line` row commits on Enter; it cancels when focus leaves the row (not when it moves to the row's own Accept or Cancel button, so Tab to Accept works); a `block` row commits only through its accept button.
+- **Failure behavior**: without the script the controls stay hidden (frontend CSS) and the page shows the values without editing. If init throws, the root gets `data-script-state="failed"`.
 
 ### entity-picker.js
 
@@ -205,8 +205,8 @@ Each script gets a section here, in this format:
 ### submit-guard.js
 
 - **Root**: `[data-submit-guard]` (a `<form>`).
-- **Reads**: the root's `data-submit-guard` value: `enter` keeps only the Enter rule (no lock), for forms the browser can refuse to submit; any other value, including empty, applies both rules.
-- **Writes**: root `data-submitting`, set on the first submit and cleared only when the page is restored from the back/forward cache. Enter in a text-like `<input>` (`text`, `search`, `email`, `url`, `tel`, `password`, `number`, and the date and time types) is cancelled; a `<textarea>`, checkbox, radio, file input, and buttons are unaffected. A second submit while `data-submitting` is set is cancelled. Because the mark is never cleared otherwise, the script suits forms the server validates in full (`novalidate`); a form the browser can refuse to submit would stay locked after a refused attempt.
+- **Reads**: nothing beyond the root.
+- **Writes**: root `data-submitting`, set on the first submit and cleared only when the page is restored from the back/forward cache. Enter in a text-like `<input>` (`text`, `search`, `email`, `url`, `tel`, `password`, `number`, and the date and time types) is cancelled; a `<textarea>`, checkbox, radio, file input, and buttons are unaffected. A second submit while `data-submitting` is set is cancelled. The browser validates `required` and similar constraints before it fires `submit`, so a refused attempt never sets the mark; a submit that a later listener cancels does leave it set until the page is restored from the back/forward cache.
 - **Failure behavior**: without the script Enter in an input can submit the form and a double click can send two requests. Frontends that need either guarantee also keep the server side idempotent or tolerant.
 
 ### cover-upload.js

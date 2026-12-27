@@ -11,8 +11,6 @@ const TEXT_LIKE_TYPES = new Set([
  * - Enter in a text-like `<input>` (`TEXT_LIKE_TYPES`) never submits the form: the page's pickers
  *   and dialogs have text inputs with their own Enter behavior. Buttons, checkboxes, radios, file
  *   inputs, links, and `<textarea>` are unaffected.
- * - `data-submit-guard="enter"` keeps only this Enter rule, for forms the browser can refuse to
- *   submit (a `required` field), where the double-submit lock below would stay on after a refusal.
  * - The first submit goes through and marks the root `data-submitting`; any later submit is
  *   cancelled, so a double click sends one request. Only a page restored from the back/forward
  *   cache clears the mark, so this suits forms the server validates in full (`novalidate`), not
@@ -29,8 +27,6 @@ export function initSubmitGuard(form, win = form.ownerDocument.defaultView) {
     },
     true,
   );
-
-  if (form.dataset.submitGuard === 'enter') return;
 
   form.addEventListener('submit', (event) => {
     if (form.hasAttribute('data-submitting')) {
