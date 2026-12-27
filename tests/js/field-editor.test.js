@@ -49,7 +49,7 @@ test('accept shows the new value and saves it to the session', () => {
   click('notes', '.field-edit-trigger');
   q('notes', '.field-input').value = 'New text';
   click('notes', '.field-accept-trigger');
-  assert.equal(q('notes', '.field-display').textContent, 'New text');
+  assert.equal(q('notes', '.field-display').textContent, 'Notes: New text');
   assert.equal(q('notes', '.field-input').hidden, true);
   assert.equal(calls.length, 1);
   assert.equal(calls[0].url, '/s/fields');
