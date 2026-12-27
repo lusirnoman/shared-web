@@ -74,10 +74,12 @@ export function initFieldEditor(root, win = root.ownerDocument.defaultView) {
       editBtn.focus();
       autosave(field, input.value);
     };
-    const cancel = () => {
+    // Focus returns to the edit trigger except when the cancel comes from focus leaving the row,
+    // which must not pull focus back from wherever the user went.
+    const cancel = (refocus = true) => {
       input.value = originalValue;
       setEditing(false);
-      editBtn.focus();
+      if (refocus) editBtn.focus();
     };
 
     editBtn.addEventListener('click', () => {
@@ -86,7 +88,7 @@ export function initFieldEditor(root, win = root.ownerDocument.defaultView) {
       if (type === 'line') input.select();
     });
     acceptBtn?.addEventListener('click', commit);
-    cancelBtn?.addEventListener('click', cancel);
+    cancelBtn?.addEventListener('click', () => cancel());
     input.addEventListener('keydown', (e) => {
       if (e.key === 'Escape') {
         e.preventDefault();
@@ -104,7 +106,7 @@ export function initFieldEditor(root, win = root.ownerDocument.defaultView) {
       input.addEventListener('blur', (e) => {
         if (e.relatedTarget && row.contains(e.relatedTarget)) return;
         setTimeout(() => {
-          if (!input.hidden) cancel();
+          if (!input.hidden) cancel(false);
         }, 150);
       });
     }

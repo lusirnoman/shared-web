@@ -170,3 +170,16 @@ test('a row missing its control fails the init and marks the root failed', () =>
   assert.equal(dom.window.document.querySelector('form').dataset.scriptState, 'failed');
   assert.equal(errors.length, 1);
 });
+
+test('leaving the row cancels without pulling focus back from the control the user chose', async () => {
+  const { dom, document, q, click } = setup();
+  click('title', '.field-edit-trigger');
+  q('title', '.field-input').value = 'Abandoned';
+  const other = q('notes', '.field-edit-trigger');
+  other.focus();
+  q('title', '.field-input').dispatchEvent(new dom.window.FocusEvent('blur', { relatedTarget: other }));
+  await new Promise((r) => setTimeout(r, 200));
+  assert.equal(q('title', '.field-input').hidden, true);
+  assert.equal(q('title', '.field-input').value, 'Rusthaven');
+  assert.equal(document.activeElement, other);
+});
