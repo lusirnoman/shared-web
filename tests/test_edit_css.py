@@ -27,3 +27,8 @@ def test_footer_lines_use_a_text_color_not_opacity_and_links_are_underlined():
         assert "color-mix" in block
     page = (root / "page.css").read_text()
     assert "text-decoration: underline" in page.split("footer.footer a {", 1)[1].split("}", 1)[0]
+
+
+def test_page_header_h1_keeps_the_h2_title_size():
+    css = (Path(__file__).parent.parent / "src/static/css/main.css").read_text()
+    assert ".page-header h1, .page-header h2 {" in css
