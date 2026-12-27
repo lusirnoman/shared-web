@@ -167,6 +167,13 @@ Each script gets a section here, in this format:
 - **Writes**: root `data-save-state`: `saving` (a request is in flight), `saved` (the newest request returned 2xx), `failed` (the newest request returned non-2xx or errored). The attribute is absent until the first change. Only the newest request sets the final state; responses from earlier requests are ignored.
 - **Failure behavior**: without the script nothing autosaves and the form still submits its values. A failed save sets `data-save-state="failed"` and shows `data-text-failed`.
 
+### field-editor.js
+
+- **Root**: `[data-field-editor]` (the form).
+- **Reads**: root `data-session-fields-url` (required). Rows `.field-row[data-field]` with `data-field-type="line"` or `"block"`, each holding `.field-display`, `.field-input` (hidden until editing), `.field-edit-trigger`, and `.field-accept-trigger` and `.field-cancel-trigger` (hidden until editing).
+- **Writes**: a commit copies the control's value into `.field-display`, hides the control, and POSTs `{<data-field>: value}` as JSON with credentials to `data-session-fields-url` (the response is not read). Cancel restores the value from page load and sends nothing. A `line` row commits on Enter and cancels 150 ms after focus leaves it; a `block` row commits only through its accept button.
+- **Failure behavior**: without the script the controls stay hidden and the page shows the values without editing. A failed save is not reported; the form still submits the control's value on Save.
+
 ### entity-picker.js
 
 - **Root**: `[data-entity-picker]`.
@@ -198,7 +205,7 @@ Each script gets a section here, in this format:
 ### submit-guard.js
 
 - **Root**: `[data-submit-guard]` (a `<form>`).
-- **Reads**: nothing beyond the root.
+- **Reads**: the root's `data-submit-guard` value: `enter` keeps only the Enter rule (no lock), for forms the browser can refuse to submit; any other value, including empty, applies both rules.
 - **Writes**: root `data-submitting`, set on the first submit and cleared only when the page is restored from the back/forward cache. Enter in a text-like `<input>` (`text`, `search`, `email`, `url`, `tel`, `password`, `number`, and the date and time types) is cancelled; a `<textarea>`, checkbox, radio, file input, and buttons are unaffected. A second submit while `data-submitting` is set is cancelled. Because the mark is never cleared otherwise, the script suits forms the server validates in full (`novalidate`); a form the browser can refuse to submit would stay locked after a refused attempt.
 - **Failure behavior**: without the script Enter in an input can submit the form and a double click can send two requests. Frontends that need either guarantee also keep the server side idempotent or tolerant.
 

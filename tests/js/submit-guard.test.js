@@ -71,3 +71,19 @@ test('a normal pageshow does not clear the mark', () => {
   dom.window.dispatchEvent(shown);
   assert.equal(form.hasAttribute('data-submitting'), true);
 });
+
+test('data-submit-guard="enter" cancels Enter but never locks a second submit', () => {
+  const dom = new JSDOM(html.replace('data-submit-guard', 'data-submit-guard="enter"'));
+  const { document, KeyboardEvent, Event } = dom.window;
+  const form = document.getElementById('f');
+  initSubmitGuard(form);
+  const enter = new KeyboardEvent('keydown', { key: 'Enter', bubbles: true, cancelable: true });
+  document.getElementById('title').dispatchEvent(enter);
+  assert.equal(enter.defaultPrevented, true);
+  const first = new Event('submit', { bubbles: true, cancelable: true });
+  form.dispatchEvent(first);
+  const second = new Event('submit', { bubbles: true, cancelable: true });
+  form.dispatchEvent(second);
+  assert.equal(second.defaultPrevented, false);
+  assert.equal(form.hasAttribute('data-submitting'), false);
+});
