@@ -206,7 +206,7 @@ Each script gets a section here, in this format:
 
 - **Root**: `[data-submit-guard]` (a `<form>`).
 - **Reads**: nothing beyond the root.
-- **Writes**: root `data-submitting`, set on the first submit and cleared only when the page is restored from the back/forward cache. Enter in a text-like `<input>` (`text`, `search`, `email`, `url`, `tel`, `password`, `number`, and the date and time types) is cancelled; a `<textarea>`, checkbox, radio, file input, and buttons are unaffected. A second submit while `data-submitting` is set is cancelled. Because the mark is never cleared otherwise, the script suits forms the server validates in full (`novalidate`); a form the browser can refuse to submit would stay locked after a refused attempt.
+- **Writes**: root `data-submitting`, set on the first submit and cleared if another listener cancels that submit or the page is restored from the back/forward cache. Enter in a text-like `<input>` (`text`, `search`, `email`, `url`, `tel`, `password`, `number`, and the date and time types) is cancelled; a `<textarea>`, checkbox, radio, file input, and buttons are unaffected. A second submit while `data-submitting` is set is cancelled. A failed browser validation does not fire a submit event, so the form stays available for corrections.
 - **Failure behavior**: without the script Enter in an input can submit the form and a double click can send two requests. Frontends that need either guarantee also keep the server side idempotent or tolerant.
 
 ### cover-upload.js

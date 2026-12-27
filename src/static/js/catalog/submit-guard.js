@@ -11,10 +11,8 @@ const TEXT_LIKE_TYPES = new Set([
  * - Enter in a text-like `<input>` (`TEXT_LIKE_TYPES`) never submits the form: the page's pickers
  *   and dialogs have text inputs with their own Enter behavior. Buttons, checkboxes, radios, file
  *   inputs, links, and `<textarea>` are unaffected.
- * - The first submit goes through and marks the root `data-submitting`; any later submit is
- *   cancelled, so a double click sends one request. Only a page restored from the back/forward
- *   cache clears the mark, so this suits forms the server validates in full (`novalidate`), not
- *   forms the browser can refuse to submit.
+ * - The first submit marks the form and blocks double clicks. A cancelled submit or a return
+ *   from the back/forward cache allows the form to be submitted again.
  */
 export function initSubmitGuard(form, win = form.ownerDocument.defaultView) {
   form.addEventListener(
@@ -34,6 +32,10 @@ export function initSubmitGuard(form, win = form.ownerDocument.defaultView) {
       return;
     }
     form.setAttribute('data-submitting', '');
+    // A later submit listener may still cancel this attempt.
+    win.setTimeout(() => {
+      if (event.defaultPrevented) form.removeAttribute('data-submitting');
+    }, 0);
   });
 
   win.addEventListener('pageshow', (event) => {

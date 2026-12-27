@@ -71,3 +71,23 @@ test('a normal pageshow does not clear the mark', () => {
   dom.window.dispatchEvent(shown);
   assert.equal(form.hasAttribute('data-submitting'), true);
 });
+
+test('a submit cancelled by a later listener can be retried', async () => {
+  const { dom, form, submit } = setup();
+  form.addEventListener('submit', (event) => event.preventDefault(), { once: true });
+  assert.equal(submit().defaultPrevented, true);
+
+  await new Promise((resolve) => dom.window.setTimeout(resolve, 0));
+  assert.equal(form.hasAttribute('data-submitting'), false);
+  assert.equal(submit().defaultPrevented, false);
+});
+
+test('a blocked double submit does not unlock the first submission', async () => {
+  const { dom, form, submit } = setup();
+  assert.equal(submit().defaultPrevented, false);
+  assert.equal(submit().defaultPrevented, true);
+
+  await new Promise((resolve) => dom.window.setTimeout(resolve, 0));
+  assert.equal(form.hasAttribute('data-submitting'), true);
+  assert.equal(submit().defaultPrevented, true);
+});
