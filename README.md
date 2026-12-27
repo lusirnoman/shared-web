@@ -229,6 +229,13 @@ Each script gets a section here, in this format:
 - **Downscaling**: as for `cover-upload.js` (same attributes), applied to each sample before it uploads.
 - **Failure behavior**: without the script the controls do nothing; the page still submits without samples.
 
+### entity-create-popup.js
+
+- **Root**: `[data-entity-create-popup]` (the overlay; hidden until opened).
+- **Reads**: root `data-entity-type` and `data-create-url` (both required), `data-text-create`, `data-text-anyway`, `data-text-prefix`, `data-text-name-required`, `data-text-failed`, `data-pending-marker`. Hooks `data-popup="name|error|submit|cancel|duplicates"` (all required) and any number of inputs marked `data-popup-field="<key>"`. Name matching reads the `script.picker-options` lists under `[data-entity-type="<type>"]` elsewhere on the page (see `entity-duplicates.js`).
+- **Writes**: opens on `show-entity-create` (`detail.entityType` equal to the root's) on `document`. POSTs `{entityType, fields: {name, <field keys>}}` as JSON with credentials to `data-create-url`; on success dispatches `entity-created` (`detail.id`, `name`, `entityType`) and closes. A name matching a listed record shows `data-text-prefix` plus the matches once; the next click creates anyway. Escape, Cancel and a click on the overlay close and reset it.
+- **Failure behavior**: without the script the overlay stays hidden and "Create new" does nothing. If `entity-duplicates.js` does not load, creation proceeds without the warning. A refused or failed create shows the server message or `data-text-failed`.
+
 ### confirm-dialog.js
 
 - **Root**: `[data-confirm-host]`, any container; the script watches clicks inside it, so controls added later are covered.
